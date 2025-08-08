@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NBU Analytics Hub - Ukrainian Economics Dashboard</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 20px;
+            color: white;
+        }
+    
+        h1 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+    
+        p {
+            text-align: center;
+            font-size: 1.2rem;
+        }
+        .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    }
+
+        .header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            margin-top: 5px;
+        }
+
+        .metric-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 15px 0;
+            color: #fff;
+        }
+
+        .last-updated {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 16px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-top: 15px;
+        }
+        </style>
+</head>
+<body>
+    <h1>🏛️ NBU Analytics Hub</h1>
+    <p>Real-time Ukrainian Economic Indicators</p>
+    <div class="last-updated">
+        Last Updated: <span id="updateTime">Loading...</span>
+    </div>
+    </div>
+    
+    <div class="dashboard">
+        <div class="card">
+            <h3>USD/UAH Exchange Rate</h3>
+            <div class="metric-value" id="usdRate">Loading...</div>
+        </div>
+    
+        <div class="card">
+            <h3>EUR/UAH Exchange Rate</h3>
+            <div class="metric-value" id="eurRate">Loading...</div>
+        </div>
+    </div>
+    </div>
+    <script>
+    // Function to get real exchange rate
+        async function getRealExchangeRate(currency) {
+            try {
+                const today = new Date().toISOString().split('T')[0].replace(/-/g, '');
+                const url = `https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?valcode=${currency}&date=${today}&json`;
+
+                const response = await fetch(url);
+                const data = await response.json();
+
+                return data[0]?.rate || null;
+            } catch (error) {
+                console.error('Error fetching rate:', error);
+                return null;
+            }
+        }
+
+        async function updateDisplay() {
+            // Update timestamp
+            document.getElementById('updateTime').textContent = new Date().toLocaleString();
+
+            // Get real data
+            const usdRate = await getRealExchangeRate('USD');
+            const eurRate = await getRealExchangeRate('EUR');
+
+            // Update display
+            if (usdRate) {
+                document.getElementById('usdRate').textContent = '₴' + usdRate.toFixed(4);
+            }
+            if (eurRate) {
+                document.getElementById('eurRate').textContent = '₴' + eurRate.toFixed(4);
+            }
+        }
+
+        // Run when page loads
+        document.addEventListener('DOMContentLoaded', updateDisplay);
+        // Update every 30 seconds
+        setInterval(updateDisplay, 100000);
+    </script>
+    </body>
+</body>
+</html>
